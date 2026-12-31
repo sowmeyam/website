@@ -1,0 +1,46 @@
+name: Abode Website CI-CD
+
+on:
+  push:
+    branches:
+      - develop
+      - master
+
+  pull_request:
+    branches:
+      - develop
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -t abode-webapp:${{ github.sha }} .
+
+      - name: Start website container
+        run: |
+          docker run -d \
+            --name abode-test \
+            -p 8080:80 \
+            abode-webapp:${{ github.sha }}
+
+      - name: Test website
+        run: |
+          curl -f --retry 10 \
+            --retry-connrefused \
+            --retry-delay 2 \
+            http://127.0.0.1:8080/
+
+      - name: Cleanup container
+        if: always()
+        run: |
+          docker rm -f abode-test || true
