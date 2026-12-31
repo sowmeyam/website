@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo "Starting Abode Software Docker build"
+      - docker --version
+
+  build:
+    commands:
+      - echo "Building Docker image"
+      - docker build -t abode-webapp:$CODEBUILD_RESOLVED_SOURCE_VERSION .
+      - echo "Starting website container"
+      - docker run -d --name abode-test -p 8080:80 abode-webapp:$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - echo "Testing website"
+      - curl -f --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
+
+    finally:
+      - docker rm -f abode-test || true
+
+  post_build:
+    commands:
+      - echo "Abode website build and test completed successfully"
