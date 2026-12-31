@@ -11,9 +11,9 @@ phases:
       - echo "Building Docker image"
       - docker build -t abode-webapp:$CODEBUILD_RESOLVED_SOURCE_VERSION .
       - echo "Starting website container"
-      - docker run -d --name abode-test -p 8080:80 abode-webapp:$CODEBUILD_RESOLVED_SOURCE_VERSION
+      - docker run -d --name abode-test -p 8081:80 abode-webapp:$CODEBUILD_RESOLVED_SOURCE_VERSION
       - echo "Testing website"
-      - curl -f --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8080/
+      - curl -f --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8081/
 
     finally:
       - docker rm -f abode-test || true
